@@ -83,18 +83,28 @@ const AppBar = styled(MuiAppBar, {
     shouldForwardProp: (prop) => prop !== "open",
 })(({ theme, open }) => ({
     zIndex: theme.zIndex.drawer + 1,
+
+    backgroundColor: "#ffffff",
+    color: "#111827",
+    borderBottom: "1px solid #ececec",
+    boxShadow: "none",
+
     transition: theme.transitions.create(["width", "margin"], {
         easing: theme.transitions.easing.sharp,
         duration: theme.transitions.duration.leavingScreen,
     }),
-    ...(open && {
-        marginLeft: drawerWidth,
-        width: `calc(100% - ${drawerWidth}px)`,
-        transition: theme.transitions.create(["width", "margin"], {
-            easing: theme.transitions.easing.sharp,
-            duration: theme.transitions.duration.enteringScreen,
+
+    [theme.breakpoints.up("sm")]: {
+        ...(open && {
+            marginLeft: drawerWidth,
+            width: `calc(100% - ${drawerWidth}px)`,
+
+            transition: theme.transitions.create(["width", "margin"], {
+                easing: theme.transitions.easing.sharp,
+                duration: theme.transitions.duration.enteringScreen,
+            }),
         }),
-    }),
+    },
 }));
 
 const Drawer = styled(MuiDrawer, {
@@ -104,14 +114,32 @@ const Drawer = styled(MuiDrawer, {
     flexShrink: 0,
     whiteSpace: "nowrap",
     boxSizing: "border-box",
-    ...(open && {
-        ...openedMixin(theme),
-        "& .MuiDrawer-paper": openedMixin(theme),
-    }),
-    ...(!open && {
-        ...closedMixin(theme),
-        "& .MuiDrawer-paper": closedMixin(theme),
-    }),
+
+    "& .MuiDrawer-paper": {
+        borderRight: "1px solid #ececec",
+        backgroundColor: "#ffffff",
+    },
+
+    [theme.breakpoints.down("sm")]: {
+        position: "fixed",
+
+        "& .MuiDrawer-paper": {
+            width: open ? drawerWidth : 0,
+            overflowX: "hidden",
+        },
+    },
+
+    [theme.breakpoints.up("sm")]: {
+        ...(open && {
+            ...openedMixin(theme),
+            "& .MuiDrawer-paper": openedMixin(theme),
+        }),
+
+        ...(!open && {
+            ...closedMixin(theme),
+            "& .MuiDrawer-paper": closedMixin(theme),
+        }),
+    },
 }));
 
 const SearchIconWrapper = styled("div")(({ theme }) => ({
@@ -178,12 +206,28 @@ const DashLayout = () => {
 
     return (
         <>
-            <Box sx={{ display: "flex" }}>
+            <Box
+                sx={{
+                    display: "flex",
+                    width: "100%",
+                    minHeight: "100vh",
+                    overflow: "hidden",
+                    backgroundColor: "#fafafa",
+                }}
+            >
                 <CssBaseline />
                 {/* /* App Bar*/}
                 {/* <AppBar position="fixed" open={open}> */}
                 <AppBar position="fixed">
-                    <Toolbar>
+                    <Toolbar
+                        sx={{
+                            gap: 1,
+                            px: {
+                                xs: 1,
+                                sm: 2,
+                            },
+                        }}
+                    >
                         <IconButton
                             color="inherit"
                             aria-label="open drawer"
@@ -204,7 +248,15 @@ const DashLayout = () => {
                             {pageTitle}
                         </Typography>
                         {/* Search */}
-                        <Search>
+                        <Search
+                            sx={{
+                                flex: 1,
+                                maxWidth: {
+                                    xs: "100%",
+                                    md: 320,
+                                },
+                            }}
+                        >
                             <SearchIconWrapper>
                                 <SearchIcon />
                             </SearchIconWrapper>
@@ -213,13 +265,26 @@ const DashLayout = () => {
                                 inputProps={{ "aria-label": "search" }}
                             />
                         </Search>
-                        <Button color="inherit" variant="outlined" onClick={handleLogout}>
+                        <Button
+                            color="inherit"
+                            variant="outlined"
+                            onClick={handleLogout}
+                            sx={{
+                                whiteSpace: "nowrap",
+                                minWidth: "auto",
+                                borderColor: "#d4d4d8",
+                            }}
+                        >
                             Logout
                         </Button>
                     </Toolbar>
                 </AppBar>
                 {/* Drawer */}
-                <Drawer variant="permanent" open={open}>
+                <Drawer
+                    variant={window.innerWidth < 600 ? "temporary" : "permanent"}
+                    open={open}
+                    onClose={handleDrawerClose}
+                >
                     <DrawerHeader>
                         <IconButton onClick={handleDrawerClose}>
                             {theme.direction === "rtl" ? (
@@ -230,36 +295,36 @@ const DashLayout = () => {
                         </IconButton>
                     </DrawerHeader>
                     <Divider />
-                    {/* DrawerList */}
+
                     <List>
-                  {/* Icon error*/}   {dashboardNavItems.map(({ label, to, icon }) => (
+                        {/* Icon error*/}   {dashboardNavItems.map(({ label, to, icon }) => (
                             <ListItem key={to} disablePadding sx={{ display: "block" }}>
                                 <ListItemButton
-    component={Link}
-    to={to}
-    selected={location.pathname === to}
-    sx={{
-        minHeight: 48,
-        px: 2.5,
-        justifyContent: open ? "initial" : "center",
-        borderRadius: 2,
-        mx: 1,
-        my: 0.5,
+                                    component={Link}
+                                    to={to}
+                                    selected={location.pathname === to}
+                                    sx={{
+                                        minHeight: 48,
+                                        px: 2.5,
+                                        justifyContent: open ? "initial" : "center",
+                                        borderRadius: 2,
+                                        mx: 1,
+                                        my: 0.5,
 
-        "&.Mui-selected": {
-            backgroundColor: "#f4f4f5",
-            color: "#111827",
-        },
+                                        "&.Mui-selected": {
+                                            backgroundColor: "#f4f4f5",
+                                            color: "#111827",
+                                        },
 
-        "&.Mui-selected:hover": {
-            backgroundColor: "#ededed",
-        },
+                                        "&.Mui-selected:hover": {
+                                            backgroundColor: "#ededed",
+                                        },
 
-        "&:hover": {
-            backgroundColor: "#fafafa",
-        },
-    }}
->
+                                        "&:hover": {
+                                            backgroundColor: "#fafafa",
+                                        },
+                                    }}
+                                >
                                     <ListItemIcon
                                         sx={{
                                             minWidth: 0,
@@ -267,7 +332,7 @@ const DashLayout = () => {
                                             justifyContent: "center",
                                         }}
                                     >
-                                    {/* Icon error*/}      {React.createElement(icon)}
+                                        {/* Icon error*/}      {React.createElement(icon)}
                                     </ListItemIcon>
 
                                     <ListItemText
@@ -279,9 +344,26 @@ const DashLayout = () => {
                         ))}
                     </List>
                 </Drawer>
-                <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
+                <Box
+                    component="main"
+                    sx={{
+                        flexGrow: 1,
+                        width: "100%",
+                        minWidth: 0,
+
+                        overflowX: "hidden",
+
+                        p: {
+                            xs: 1,
+                            sm: 2,
+                            md: 3,
+                        },
+
+                        transition: "all 0.2s ease",
+                    }}
+                >
                     <DrawerHeader />
-                    {/* Content */}
+
                     <Outlet />
 
                 </Box>
